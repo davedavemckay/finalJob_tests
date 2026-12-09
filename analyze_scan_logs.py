@@ -1339,7 +1339,7 @@ def plot_metrics(
 
     has_comparison = len(groups) >= 2
     nrows = 3 if has_comparison else 2
-    fig, axes = plt.subplots(nrows, 1, figsize=(10, 3.6 * nrows), sharex=True)
+    fig, axes = plt.subplots(nrows, 1, figsize=(12, 3.6 * nrows), sharex=True)
     if nrows == 1:
         axes = [axes]
 
@@ -1379,15 +1379,14 @@ def plot_metrics(
     title_suffix = f" (10–{max_minutes:.0f} min)" if max_minutes is not None else ""
     ax0.set_title(f"QuantumGraph Aggregator Scanning Progress & Rate{title_suffix}")
     ax0.grid(True, linestyle="--", alpha=0.5)
-    ax0.legend(loc="upper left")
+    ax0.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0, fontsize="small")
 
-    # Panel 2: Interval & Cumulative scanning rate vs time
+    # Panel 2: Interval scanning rate vs time
     ax1 = axes[1]
     for g in groups:
         series = [s for s in g.step_series() if keep_step(s.elapsed_s)]
         t_min = [s.elapsed_s / 60.0 for s in series]
         int_rate = [s.interval_rate_mean for s in series]
-        cum_rate = [s.cum_rate_mean for s in series]
         (line,) = ax1.plot(
             t_min,
             int_rate,
@@ -1397,15 +1396,6 @@ def plot_metrics(
             label=f"{g.display_label} interval rate",
         )
         color = line.get_color()
-        ax1.plot(
-            t_min,
-            cum_rate,
-            linestyle="--",
-            linewidth=1.2,
-            color=color,
-            alpha=0.8,
-            label=f"{g.display_label} cumulative rate",
-        )
         if g.is_multi:
             for r in g.runs:
                 rs = [s for s in r.samples if keep_step(s.elapsed_s)]
@@ -1417,7 +1407,7 @@ def plot_metrics(
             ax1.fill_between(t_min, lo, hi, color=color, alpha=0.15)
     ax1.set_ylabel("Scan Rate (quanta / s)")
     ax1.grid(True, linestyle="--", alpha=0.5)
-    ax1.legend(loc="lower right", ncol=2, fontsize="small")
+    ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0, fontsize="small")
 
     # Panel 3: Delta between group means (if 2+ groups provided)
     if has_comparison:
@@ -1443,7 +1433,7 @@ def plot_metrics(
         ax2.axhline(0, color="black", linewidth=0.8, linestyle=":")
         ax2.set_ylabel("Quanta Difference")
         ax2.grid(True, linestyle="--", alpha=0.5)
-        ax2.legend(loc="best")
+        ax2.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0, fontsize="small")
 
     axes[-1].set_xlabel("Elapsed Time (minutes)")
     if max_minutes is not None:
@@ -1454,7 +1444,7 @@ def plot_metrics(
         axes[-1].set_xlim(left=10.0)
 
     fig.tight_layout()
-    fig.savefig(output_path, dpi=150)
+    fig.savefig(output_path, dpi=150, bbox_inches="tight")
     print(f"\nSaved plot to {output_path}")
     if show:
         plt.show()
@@ -1472,13 +1462,13 @@ def _write_svg_fallback(
         return max_s is None or elapsed_s <= max_s
 
     has_comp = len(groups) >= 2
-    width = 860
+    width = 1080
     panel_h = 220
     gap = 45
     top_margin = 50
     bottom_margin = 55
     left_margin = 80
-    right_margin = 30
+    right_margin = 250
     nrows = 3 if has_comp else 2
     height = top_margin + nrows * panel_h + (nrows - 1) * gap + bottom_margin
     plot_w = width - left_margin - right_margin
@@ -1554,8 +1544,8 @@ def _write_svg_fallback(
         def sy(v: float) -> float:
             return y0 + panel_h - (v - y_min) / (y_max - y_min or 1.0) * panel_h
 
-        legend_x = left_margin + 14
-        legend_y = y0 + 20
+        legend_x = left_margin + plot_w + 14
+        legend_y = y0 + 16
         for name, pts, color, dash, opacity in series:
             if not pts:
                 continue
@@ -1629,11 +1619,9 @@ def _write_svg_fallback(
         )
     draw_panel(0, 0.0, max_q_k, "Scanned Quanta (k)", p1_series)
 
-    # Panel 2: Interval & Cumulative Rate
+    # Panel 2: Interval Rate
     all_rates = [
         s.interval_rate for r in all_runs for s in r.samples if keep_step(s.elapsed_s)
-    ] + [
-        s.cumulative_rate for r in all_runs for s in r.samples if keep_step(s.elapsed_s)
     ]
     r_min = max(0.0, min(all_rates, default=0.0) - 1.5)
     r_max = max(all_rates, default=1.0) + 1.5
@@ -1659,15 +1647,6 @@ def _write_svg_fallback(
                 [(s.elapsed_s / 60.0, s.interval_rate_mean) for s in series],
                 c,
                 "",
-                1.0,
-            )
-        )
-        p2_series.append(
-            (
-                f"{g.display_label} cumulative rate",
-                [(s.elapsed_s / 60.0, s.cum_rate_mean) for s in series],
-                c,
-                "5,4",
                 1.0,
             )
         )
@@ -1733,7 +1712,7 @@ def plot_http_metrics(
         )
         return
 
-    fig, axes = plt.subplots(4, 1, figsize=(11, 13.5))
+    fig, axes = plt.subplots(4, 1, figsize=(13, 13.5))
     ax0, ax1, ax2, ax3 = axes
 
     # Panel 1: Binned aggregate as_local() throughput over time
@@ -1769,7 +1748,7 @@ def plot_http_metrics(
     ax0.set_ylabel("Aggregate as_local() (files / s)")
     ax0.set_xlabel("Worker Uptime (minutes)")
     ax0.grid(True, linestyle="--", alpha=0.5)
-    ax0.legend(loc="best")
+    ax0.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0, fontsize="small")
 
     # Panel 2: Binned as_local() latency breakdown (total, get, write)
     for g in http_groups:
@@ -1809,7 +1788,7 @@ def plot_http_metrics(
     ax1.set_ylabel("as_local() Latency (ms)")
     ax1.set_xlabel("Worker Uptime (minutes)")
     ax1.grid(True, linestyle="--", alpha=0.5)
-    ax1.legend(loc="best", ncol=3, fontsize="small")
+    ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0, fontsize="small")
 
     # Panel 3: Binned FE & BE latency over time
     for g in http_groups:
@@ -1842,7 +1821,7 @@ def plot_http_metrics(
     ax2.set_ylabel("FE / BE Latency (ms)")
     ax2.set_xlabel("Worker Uptime (minutes)")
     ax2.grid(True, linestyle="--", alpha=0.5)
-    ax2.legend(loc="best", ncol=2, fontsize="small")
+    ax2.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0, fontsize="small")
 
     # Panel 4: Per-worker as_local() rate distribution (boxplot)
     box_data = [g.all_worker_rates() for g in http_groups]
@@ -1861,7 +1840,7 @@ def plot_http_metrics(
     ax3.grid(True, axis="y", linestyle="--", alpha=0.5)
 
     fig.tight_layout()
-    fig.savefig(output_path, dpi=150)
+    fig.savefig(output_path, dpi=150, bbox_inches="tight")
     print(f"Saved HTTP-SUMMARY plot to {output_path}")
     if show:
         plt.show()
@@ -1873,13 +1852,13 @@ def _write_http_svg_fallback(
 ) -> None:
     """Generate a standalone 4-panel SVG for HTTP-SUMMARY diagnostics without matplotlib."""
     colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b"]
-    width = 900
+    width = 1120
     panel_h = 210
     gap = 48
     top_margin = 50
     bottom_margin = 55
     left_margin = 80
-    right_margin = 30
+    right_margin = 250
     nrows = 4
     height = top_margin + nrows * panel_h + (nrows - 1) * gap + bottom_margin
     plot_w = width - left_margin - right_margin
@@ -1944,8 +1923,8 @@ def _write_http_svg_fallback(
         def sy(v: float) -> float:
             return y0 + panel_h - (v - y_min) / (y_max - y_min or 1.0) * panel_h
 
-        legend_x = left_margin + 12
-        legend_y = y0 + 18
+        legend_x = left_margin + plot_w + 12
+        legend_y = y0 + 16
         for name, pts, color, dash, opacity in series:
             if not pts:
                 continue

@@ -1,0 +1,23 @@
+bpsBatchSubmission: true
+bpsUseRunTempSpace: true
+bpsUseShared: false
+bpsMakeCommand: false
+
+lsstVersion: w_2026_45
+
+site:
+  IN2P3:
+    nodeset: "IN2P3"
+
+submitCmd: true
+computeSite: IN2P3
+
+customJob:
+  queue: ""
+  executable: run_final_job.sh
+  arguments: ""
+  requestCpus: 16
+  requestMemory: 64000
+
+payload:
+  payloadName: final_job_test

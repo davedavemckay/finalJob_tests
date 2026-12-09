@@ -1,0 +1,23 @@
+bpsBatchSubmission: true
+bpsUseRunTempSpace: true
+bpsUseShared: false
+bpsMakeCommand: false
+
+lsstVersion: w_2026_45
+
+site:
+  LANCS:
+    nodeset: "LANCS"
+
+submitCmd: true
+computeSite: LANCS
+
+customJob:
+  queue: ""
+  executable: run_final_job.sh
+  arguments: ""
+  requestCpus: 16
+  requestMemory: 64000
+
+payload:
+  payloadName: final_job_test
