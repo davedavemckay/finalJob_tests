@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
 
-# step4b
-uniqProcName=LSSTCam_runs_DRP_w_2026_43_DM-56803_20261102T001157Z
+# step4c
+uniqProcName=LSSTCam_runs_DRP_w_2026_41_DM-56517_20261020T073726Z
 
-## step2a_step2c
-#uniqProcName=LSSTCam_runs_DRP_w_2026_43_DM-56803_20261028T044141Z
-
-export LSST_SHARED_SCRATCH_DIR=${LSST_RUN_TEMP_SPACE}
-export LSST_LOCAL_SCRATCH_DIR=${LSST_GLIDEIN_DIR}
+#export LSST_SHARED_SCRATCH_DIR=${LSST_RUN_TEMP_SPACE}
+#export LSST_LOCAL_SCRATCH_DIR=${LSST_GLIDEIN_DIR}
 
 fileDistributionEndpoint="${LSST_SHARED_SCRATCH_DIR}/bps_dev/payload/${uniqProcName}/"
 
@@ -36,6 +33,6 @@ butler --long-log --log-level=VERBOSE \
        aggregate-graph \
        ${local_qg} \
        ${butlerConfig} \
-       -j 16 \
+       -j 32 \
        --register-dataset-types \
        --update-output-chain

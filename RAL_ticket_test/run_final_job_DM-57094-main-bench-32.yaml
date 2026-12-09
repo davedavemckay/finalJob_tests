@@ -3,7 +3,7 @@ bpsUseRunTempSpace: true
 bpsUseShared: false
 bpsMakeCommand: false
 
-lsstVersion: w_2026_45
+lsstVersion: w_2026_49
 
 site:
   RAL:

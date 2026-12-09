@@ -3,7 +3,7 @@ bpsUseRunTempSpace: true
 bpsUseShared: false
 bpsMakeCommand: false
 
-lsstVersion: w_2026_45
+lsstVersion: w_2026_49
 
 site:
   RAL:
@@ -14,10 +14,10 @@ computeSite: RAL
 
 customJob:
   queue: ""
-  executable: run_final_job.sh
+  executable: run_final_job_32.sh
   arguments: ""
-  requestCpus: 16
-  requestMemory: 64000
+  requestCpus: 32
+  requestMemory: 128000
 
 payload:
-  payloadName: final_job_test
+  payloadName: final_job_test_32
