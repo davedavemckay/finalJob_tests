@@ -1,0 +1,39 @@
+priority: 2000
+bpsBatchSubmission: true
+bpsUseRunTempSpace: true
+bpsUseShared: false
+bpsMakeCommand: false
+fileDistributionEndpoint: "${LSST_RUN_TEMP_SPACE}/bps_dev/payload/{uniqProcName}/"
+
+lsstVersion: w_2026_49
+wmsServiceClass: "lsst.ctrl.bps.htcondor.HTCondorService"
+
+site:
+  RAL:
+    nodeset: "RAL"
+    fileDistributionEndpoint: "${LSST_RUN_TEMP_SPACE}/bps_dev/payload/{uniqProcName}/"
+    softwarePath: "/cvmfs/sw.lsst.eu/almalinux-x86_64/lsst_distrib/{lsstVersion}"
+    bpsBatchSubmission: true
+    bpsUseRunTempSpace: true
+    bpsUseShared: false
+    bpsMakeCommand: false
+
+submitCmd: true
+computeSite: RAL
+
+customJob:
+  queue: ""
+  executable: run_final_job_32.sh
+  arguments: ""
+  requestCpus: 32
+  requestMemory: 128000
+
+payload:
+  payloadName: final_job_test_main
+  butlerConfig: "dp2_prep"
+
+project: dev
+numberOfRetries: 0
+
+preparePayloadWorkflow:
+  computeSite: bps_submit
