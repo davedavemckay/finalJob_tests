@@ -9,7 +9,10 @@ uniqProcName=LSSTCam_runs_DRP_w_2026_43_DM-56803_20261102T001157Z
 ## step2a_step2c
 #uniqProcName=LSSTCam_runs_DRP_w_2026_43_DM-56803_20261028T044141Z
 
-export LSST_SHARED_SCRATCH_DIR=${LSST_RUN_TEMP_SPACE}
+export LSST_BASE_URL="https://xrootd-gateway.echo.stfc.ac.uk:1094/lsst:datadisk"
+export BUTLER_CONFIG="${LSST_BASE_URL}/butler/repos/main"
+export LSST_RUN_TEMP_SPACE="${LSST_BASE_URL}/butler/job_outputs"
+export LSST_SHARED_SCRATCH_DIR="${LSST_RUN_TEMP_SPACE}"
 export LSST_LOCAL_SCRATCH_DIR=${LSST_GLIDEIN_DIR}
 
 fileDistributionEndpoint="${LSST_SHARED_SCRATCH_DIR}/bps_dev/payload/${uniqProcName}/"
